@@ -1,0 +1,5 @@
+{
+  "inicio":"2025-01-01", "fin":"2025-01-04", "moneda":"USD",
+  "efectivo_inicial":"1000", "posicion_inicial":{},
+  "cierres":{"2025-01-03":{"NVDA":"110"}, "2025-01-04":{"NVDA":"115"}}
+}

@@ -6,9 +6,9 @@ from typing import Optional, Literal
 @dataclass
 class Transaccion:
     fuente: str 
-    strinstrumento: str
+    instrumento: str
     fecha: date
-    tipo: Literal["compra","venta","dividiendo","split","comision","deposito",
+    tipo: Literal["compra","venta","dividendo","split","comision","deposito",
     "retiro"]
     cantidad: Decimal
     precio: Optional[Decimal]
@@ -33,4 +33,3 @@ class ResultadoIngesta:
     aceptadas: list[Transaccion]
     cuarentena: list[dict]
     saldo: Optional[SaldoDeclarado]
-    
