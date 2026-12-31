@@ -9,7 +9,7 @@ from quarantine import registrar_cuarentena
 from schema import ResultadoIngesta
 
 
-def ingestar(path: Path, fuente: str, llm=None) -> ResultadoIngesta:
+def ingestar(path: Path, fuente: str, llm=None, *, registrar=True) -> ResultadoIngesta:
     fmt = detectar_formato(path)
     rechazos = []
     saldo = None
@@ -21,5 +21,6 @@ def ingestar(path: Path, fuente: str, llm=None) -> ResultadoIngesta:
         tx = parser(path, fuente, rechazos)
         aceptadas, errores = validar_sin_saldo(tx)
         rechazos.extend(errores)
-    registrar_cuarentena(fuente, rechazos)
+    if registrar:
+        registrar_cuarentena(fuente, rechazos)
     return ResultadoIngesta(aceptadas, rechazos, saldo)

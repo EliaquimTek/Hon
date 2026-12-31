@@ -1,0 +1,6 @@
+fecha,instrumento,tipo,cantidad,precio,importe,moneda,comision
+2025-01-02,NVDA,compra,50,100,5000,USD,5
+2025-01-02,MSFT,compra,60,50,3000,USD,5
+2025-01-15,,deposito,0,,1000,USD,0
+2025-01-19,MSFT,venta,20,52,1040,USD,15
+2025-01-25,,comision,0,,40,USD,0
