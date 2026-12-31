@@ -33,6 +33,15 @@ def posiciones(datos):
     return resultado
 
 
+def campos_unicos(pares):
+    datos = {}
+    for clave, valor in pares:
+        if clave in datos:
+            raise ValueError("Campo JSON repetido")
+        datos[clave] = valor
+    return datos
+
+
 def extraer_pdf_con_ia(path, fuente, llm):
     if llm is None:
         raise ValueError("PDF requiere --nvidia. Sin LLM usa CSV o Excel.")
@@ -44,7 +53,9 @@ def extraer_pdf_con_ia(path, fuente, llm):
     texto = "\n".join(f"Página {i}\n{p}" for i, p in enumerate(paginas, 1))
     respuesta = llm.invoke(PROMPT + texto)
     try:
-        data = json.loads(respuesta, parse_float=Decimal)
+        data = json.loads(respuesta, parse_float=Decimal, object_pairs_hook=campos_unicos)
+        if "error" in data:
+            raise ValueError("El modelo indicó una extracción incompleta")
         s = data["saldo"]
         saldo = SaldoDeclarado(
             fuente, fecha(s["fecha_inicio"]), fecha(s["fecha_fin"]),

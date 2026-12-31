@@ -1,5 +1,7 @@
 # Hon
 
+[English demo and evaluation](EVALUATION.md)
+
 Hon compara dos registros de la misma cartera y calcula cuánto cambia la rentabilidad al pasar de A a B. Funciona sin inteligencia artificial con CSV (tabla de texto separada por comas) y Excel. El lector opcional de PDF usa un LLM, un modelo de lenguaje que convierte texto en datos. Python valida y calcula los resultados.
 
 ## Prueba local en Windows

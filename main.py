@@ -1,6 +1,7 @@
 import argparse
 import csv
 import json
+import sys
 from decimal import Decimal, DecimalException
 from pathlib import Path
 from zipfile import BadZipFile
@@ -22,12 +23,22 @@ def main():
     llm = Nvidia() if args.nvidia else None
 
     def leer(path):
+        if llm and path.suffix.lower() == ".pdf":
+            print(f"Leyendo {path.name} con NVIDIA. La respuesta puede tardar varios minutos.",
+                  file=sys.stderr, flush=True)
         resultado = ingestar(path, str(path), llm)
         print(f"{path} | Aceptadas: {len(resultado.aceptadas)} | Rechazos: {len(resultado.cuarentena)}")
         for r in resultado.cuarentena:
             print(" -", r["motivo"], detalle(r["tx"]) if r["tx"] else "")
         if resultado.saldo:
-            print(resultado.saldo)
+            saldo = resultado.saldo
+            print(f"Periodo {saldo.fecha_inicio} a {saldo.fecha_fin} | "
+                  f"Efectivo inicial: {saldo.efectivo_inicial} {saldo.moneda} | "
+                  f"Efectivo final: {saldo.efectivo_final} {saldo.moneda}")
+            for nombre, posiciones in (("iniciales", saldo.posicion_inicial),
+                                       ("finales", saldo.posicion_final)):
+                valores = ", ".join(f"{n} {simbolo}" for simbolo, n in posiciones.items())
+                print(f"Posiciones {nombre}: {valores or 'ninguna'}")
             for t in resultado.aceptadas:
                 print(detalle(t), t.fecha)
         return resultado
@@ -45,6 +56,8 @@ def main():
                 print(etiqueta, " | ".join(map(detalle, grupo)) or "sin movimiento")
         print(f"TWR A: {ta:.6f}% | TWR B: {tb:.6f}% | B - A: {tb-ta:+.6f} puntos porcentuales")
         return 0
+    except TimeoutError:
+        parser.exit(2, "Error: se agotó el tiempo de espera. Vuelve a intentarlo o usa CSV.\n")
     except (ValueError, OSError, KeyError, TypeError, AttributeError, DecimalException,
             csv.Error, BadZipFile, ImportError) as exc:
         parser.exit(2, f"Error: {exc}\n")

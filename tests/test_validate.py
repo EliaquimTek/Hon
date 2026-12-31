@@ -128,7 +128,23 @@ class Hon(unittest.TestCase):
         self.assertIn("Prueba NVDA", doble.invoke.call_args.args[0])
         self.assertEqual(resultado.saldo, self.s)
         self.assertEqual(len(resultado.aceptadas), 2)
-        for valor in ("mal", "{}", '{"error":"incompleto"}'):
+        from io import StringIO
+        from main import main
+        import sys
+        args = ["main.py", str(path), str(BASE / "b.csv"), "--mercado",
+                str(BASE / "mercado.json"), "--nvidia"]
+        with (patch.object(sys, "argv", args), patch("main.Nvidia", return_value=doble),
+              patch("sys.stdout", new_callable=StringIO) as salida,
+              patch("sys.stderr", new_callable=StringIO) as avisos):
+            self.assertEqual(main(), 0)
+            self.assertIn("Leyendo a.pdf con NVIDIA", avisos.getvalue())
+            self.assertIn("Efectivo final: 899 USD", salida.getvalue())
+            self.assertIn("Posiciones finales: 2 NVDA", salida.getvalue())
+            self.assertIn("B - A: +0.100080", salida.getvalue())
+        valido = doble.invoke.return_value
+        for valor in ("mal", "{}", '{"error":"incompleto"}',
+                      '{"error":"incompleto",' + valido[1:],
+                      '{"transacciones":[],' + valido[1:]):
             doble.invoke.return_value = valor
             with self.assertRaises(ValueError):
                 ingestar(path, "a", doble)
