@@ -4,6 +4,18 @@ Students and individual investors can use Hon to check whether a spreadsheet agr
 
 ## Try it without an account
 
+For the web dashboard, use Python 3.10+ in a fresh virtual environment from the repository root.
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -v
+python app.py
+```
+
+Open [Hon in English](http://127.0.0.1:8765/?lang=en). Select **New audit** to change scenarios or compare files. No key is needed for any built-in example. Stop the local server with Ctrl+C.
+
+The opening scenario uses [synthetic January records](ejemplos/enero). B omits a USD 90 dividend, records a sale of 20 shares at USD 52 instead of USD 53 and records a USD 40 fee instead of USD 20. Both receive a USD 1,000 deposit on January 15. With USD 10,000 starting cash, A is worth USD 10,400 before the deposit and USD 11,945 at the end. B is worth USD 10,310 before the deposit and USD 11,815 at the end. Check A using (10400 / 10000 × 11945 / 11400 − 1) × 100 and B using (10310 / 10000 × 11815 / 11310 − 1) × 100.
+
 Run from the repository root with Python 3.10 or newer. The CSV demo uses only the standard library. The second command is a control using identical inputs.
 
 ```sh

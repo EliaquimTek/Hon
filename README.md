@@ -2,6 +2,24 @@
 
 [English demo and evaluation](EVALUATION.md)
 
+## Hon 2.0 en el navegador
+
+En PowerShell, desde esta carpeta, instala las dependencias y ejecuta el servidor local. Si ya tienes el entorno preparado, basta la última línea.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python app.py
+```
+
+Abre [Hon en español](http://127.0.0.1:8765/) o [Hon en inglés](http://127.0.0.1:8765/?lang=en). Para apagarlo presiona Ctrl+C en esa terminal. El servidor escucha solo en tu equipo.
+
+1. Expande una diferencia para ver las filas originales. El gráfico usa los cierres disponibles para ambas carteras. Los puntos intermedios no cambian el cálculo final.
+2. En **Nueva auditoría** prueba la comisión de un dólar o dos registros idénticos. Los ejemplos usan datos ficticios y funcionan sin clave.
+3. Elige **Comparar mis archivos** para cargar dos registros y los precios en JSON. Puedes descargar las plantillas desde el formulario. El límite combinado es 8 MB, 2000 movimientos y 3000 fechas de cierre. Usa solo archivos locales de confianza.
+4. Para PDF configura la clave antes de iniciar el servidor y autoriza el envío de texto a NVIDIA en el formulario. Las cargas se procesan en una carpeta temporal. La web no guarda rechazos en el registro de la terminal.
+5. **Exportar PDF** abre la impresión del navegador. Elige guardar como PDF para conservar la vista actual con las filas que hayas desplegado.
+
 Hon compara dos registros de la misma cartera y calcula cuánto cambia la rentabilidad al pasar de A a B. Funciona sin inteligencia artificial con CSV (tabla de texto separada por comas) y Excel. El lector opcional de PDF usa un LLM, un modelo de lenguaje que convierte texto en datos. Python valida y calcula los resultados.
 
 ## Prueba local en Windows
