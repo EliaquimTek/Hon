@@ -41,8 +41,8 @@ Las pruebas usan respuestas simuladas y no necesitan una clave. En el ejemplo A 
 
 ## Conectar un LLM paso a paso
 
-1. Ejecuta primero la prueba local. El adaptador incluido conecta con NVIDIA Nemotron. Una API es el servicio que permite que Hon envíe texto al modelo y reciba la respuesta. **Con `--nvidia` se envía el texto completo de cada PDF a NVIDIA.** Comprueba permisos, privacidad y posibles cargos antes de usar datos reales. El PDF debe tener texto seleccionable en todas sus páginas.
-2. Abre [NVIDIA Build](https://build.nvidia.com/nvidia/nemotron-3-super-120b-a12b), inicia sesión, revisa las condiciones del modelo y genera una clave con **Get API Key**. Esa clave da acceso a tu cuenta. No la pegues en el código, GitHub ni el chat. [Referencia del servicio](https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-super-120b-a12b-infer).
+1. Ejecuta primero la prueba local. El adaptador incluido usa NVIDIA Nemotron 3.5 Lightning por defecto. Una API es el servicio que permite que Hon envíe texto al modelo y reciba la respuesta. **Con `--nvidia` se envía el texto completo de cada PDF a NVIDIA.** Comprueba permisos, privacidad y posibles cargos antes de usar datos reales. El PDF debe tener texto seleccionable en todas sus páginas.
+2. Abre [NVIDIA Build](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b), inicia sesión, revisa las condiciones del modelo y genera una clave con **Get API Key**. Esa clave da acceso a tu cuenta. No la pegues en el código, GitHub ni el chat. [Referencia del servicio](https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-super-120b-a12b-infer).
 3. En PowerShell, ejecuta esta línea y pega la clave cuando se solicite. Se guarda como variable de entorno, un valor que la terminal comparte con los programas que abre. La entrada queda oculta.
 
 ```powershell
@@ -56,7 +56,7 @@ $env:NVIDIA_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Clave 
 .\.venv\Scripts\python main.py data/inbox/hon_demo.pdf ejemplos/b.csv --mercado ejemplos/mercado.json --nvidia
 ```
 
-5. Verifica dos movimientos aceptados, cero rechazos, 899 USD de efectivo, dos acciones NVDA y el mismo resultado de A que en la prueba local. Contrasta cada página, fecha, importe y comisión con el documento. El modelo puede omitir o inventar movimientos incluso si los saldos cuadran. Si falla, usa el CSV revisado. Los errores 401 o 403 indican problemas de clave o permisos. Si aparece 429 revisa la cuota o espera antes de repetir. Puedes cambiar de modelo de chat de NVIDIA asignando su identificador a `$env:HON_MODEL`.
+5. Verifica dos movimientos aceptados, cero rechazos, 899 USD de efectivo, dos acciones NVDA y el mismo resultado de A que en la prueba local. Contrasta cada página, fecha, importe y comisión con el documento. El modelo puede omitir o inventar movimientos incluso si los saldos cuadran. Si falla, usa el CSV revisado. Los errores 401 o 403 indican problemas de clave o permisos. Si aparece 410, revisa el [catálogo de modelos](https://integrate.api.nvidia.com/v1/models). Para quitar una selección antigua y volver al modelo predeterminado, ejecuta `Remove-Item Env:HON_MODEL -ErrorAction SilentlyContinue`. Si aparece 429 revisa la cuota o espera antes de repetir. Puedes cambiar de modelo de chat de NVIDIA asignando su identificador a `$env:HON_MODEL`.
 6. Cuando termines, borra la clave de la sesión.
 
 ```powershell

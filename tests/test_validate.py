@@ -143,3 +143,12 @@ class Hon(unittest.TestCase):
         flujo.read.return_value = b'{"choices":[{"finish_reason":"length"}]}'
         with self.assertRaises(ValueError):
             Nvidia().invoke("prueba")
+
+    @patch("nvidia.urlopen")
+    @patch.dict("os.environ", {"NVIDIA_API_KEY": "ficticia", "HON_MODEL": "modelo-antiguo"})
+    def test_modelo_retirado(self, abrir):
+        from urllib.error import HTTPError
+        from nvidia import Nvidia
+        abrir.side_effect = HTTPError("https://example.org", 410, "Gone", {}, None)
+        with self.assertRaisesRegex(ValueError, "410.*modelo-antiguo.*HON_MODEL"):
+            Nvidia().invoke("prueba")
