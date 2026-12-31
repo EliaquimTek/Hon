@@ -4,6 +4,10 @@ Students and individual investors can use Hon to check whether a spreadsheet agr
 
 ## Try it without an account
 
+[Watch the 92-second walkthrough](https://raw.githubusercontent.com/EliaquimTek/Hon/main/competition/Hon-demo.mp4) · [English captions](competition/Hon.en.srt)
+
+The video uses synthetic examples, rendered views of Hon and AI narration generated with OpenAI Sound. Choose **Gap** to isolate the difference over time, then expand a row to inspect both records. The optional **Market** panel retrieves daily closing prices from Yahoo Finance for US stocks and ETFs in USD. It excludes the current UTC day. Its first-to-last price change excludes dividend income. This separate reference does not feed the synthetic examples or the return calculation. No live provider access is needed to reproduce the results.
+
 For the web dashboard, use Python 3.10+ in a fresh virtual environment from the repository root.
 
 ```sh

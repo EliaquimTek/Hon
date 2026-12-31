@@ -4,6 +4,8 @@
 
 ## Hon 2.0 en el navegador
 
+[Ver el video para AI in Finance](https://raw.githubusercontent.com/EliaquimTek/Hon/main/competition/Hon-demo.mp4) · [Subtítulos en inglés](competition/Hon.en.srt)
+
 En PowerShell, desde esta carpeta, instala las dependencias y ejecuta el servidor local. Si ya tienes el entorno preparado, basta la última línea.
 
 ```powershell
@@ -19,6 +21,14 @@ Abre [Hon en español](http://127.0.0.1:8765/) o [Hon en inglés](http://127.0.0
 3. Elige **Comparar mis archivos** para cargar dos registros y los precios en JSON. Puedes descargar las plantillas desde el formulario. El límite combinado es 8 MB, 2000 movimientos y 3000 fechas de cierre. Usa solo archivos locales de confianza.
 4. Para PDF configura la clave antes de iniciar el servidor y autoriza el envío de texto a NVIDIA en el formulario. Las cargas se procesan en una carpeta temporal. La web no guarda rechazos en el registro de la terminal.
 5. **Exportar PDF** abre la impresión del navegador. Elige guardar como PDF para conservar la vista actual con las filas que hayas desplegado.
+
+### Investiga una diferencia
+
+Pulsa **Brecha** para ver cuándo cambia la diferencia entre B y A, en puntos porcentuales. **Ambas** recupera las dos curvas. Escribe un símbolo en **Filtrar filas** para acotar la tabla sin modificar los totales. Despliega una fila para comparar sus importes y comisiones.
+
+En **Mercado**, escribe el símbolo de una acción o fondo cotizado en bolsa (ETF) estadounidense, como NVDA, y pulsa **Consultar**. También puedes abrir la consulta desde el detalle de una diferencia. La aplicación local solicita a [Yahoo Finance](https://finance.yahoo.com/) los cierres en USD de un mes, tres meses o un año. No requiere cuenta. La demo estática ofrece un enlace al historial del símbolo.
+
+El porcentaje compara el último cierre disponible con el primero del periodo. No incluye dividendos. Se omite el día actual en UTC. Los precios pueden reflejar desdoblamientos. Confirma fechas, moneda y ajustes con la fuente antes de usarlos. La conexión usa una ruta no oficial que puede cambiar o limitar consultas. El proveedor recibe el símbolo, el periodo y los datos habituales de conexión. No se envían tus archivos, saldos ni credenciales. La consulta no sustituye el archivo de precios de la auditoría.
 
 Hon compara dos registros de la misma cartera y calcula cuánto cambia la rentabilidad al pasar de A a B. Funciona sin inteligencia artificial con CSV (tabla de texto separada por comas) y Excel. El lector opcional de PDF usa un LLM, un modelo de lenguaje que convierte texto en datos. Python valida y calcula los resultados.
 
@@ -45,7 +55,7 @@ Las pruebas usan respuestas simuladas y no necesitan una clave. En el ejemplo A 
 2. Conserva las columnas `fecha,instrumento,tipo,cantidad,precio,importe,moneda,comision`. En compra y venta el importe bruto es cantidad por precio. Si falta la columna comisión se toma cero. Registra el cargo una sola vez. Para un cargo independiente usa el tipo `comision` con el cargo en importe.
 3. Para `deposito`, `retiro`, `comision` y `dividendo` usa cantidad cero y precio vacío. Indica el símbolo del dividendo. Para `split` (desdoblamiento de acciones) usa el factor en cantidad, por ejemplo 2 si cada acción pasa a ser dos, e importe cero. Respeta el orden de las operaciones del mismo día.
 4. Copia [mercado.json](ejemplos/mercado.json) a `data/mercado.json`. JSON es texto organizado por nombres y valores. Indica las fechas inclusivas, una sola moneda y el mismo efectivo y posiciones iniciales para ambos registros. Si ya tienes acciones, incluye por ejemplo `"posicion_inicial":{"NVDA":"2"}, "apertura":{"NVDA":"100"}` para indicar unidades y precio unitario antes del primer movimiento.
-5. En `cierres` pon precios unitarios al final del periodo y en cada fecha de depósito o retiro de cualquiera de los registros. Incluye todos los instrumentos con unidades en esos cortes. Usa precios coherentes con las unidades de cada fecha, sin duplicar el ajuste de un desdoblamiento. Hon no descarga cotizaciones ni convierte monedas.
+5. En `cierres` pon precios unitarios al final del periodo y en cada fecha de depósito o retiro de cualquiera de los registros. Incluye todos los instrumentos con unidades en esos cortes. Usa precios coherentes con las unidades de cada fecha, sin duplicar el ajuste de un desdoblamiento. La auditoría usa los cierres del archivo y no convierte monedas.
 6. Sustituye las rutas del ejemplo y ejecuta la comparación. Comprueba las filas señaladas con los originales. Los números de fila cuentan la cabecera como fila 1.
 
 ```powershell

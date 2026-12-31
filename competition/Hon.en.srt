@@ -1,0 +1,99 @@
+1
+00:00:00,300 --> 00:00:04,750
+Two reports. One portfolio. Why do the returns disagree?
+
+2
+00:00:05,300 --> 00:00:09,750
+Hon helps students trace the gap back to the transactions.
+
+3
+00:00:10,300 --> 00:00:13,300
+Here, both records use the
+
+4
+00:00:13,300 --> 00:00:15,750
+same starting cash and the same prices.
+
+5
+00:00:16,300 --> 00:00:20,750
+But look at January eighth. The two lines split.
+
+6
+00:00:21,300 --> 00:00:23,500
+Open the first difference.
+
+7
+00:00:23,500 --> 00:00:26,750
+The broker recorded a ninety dollar dividend.
+
+8
+00:00:27,300 --> 00:00:29,400
+The spreadsheet missed it.
+
+9
+00:00:29,400 --> 00:00:32,750
+A sale price and a fee also differ.
+
+10
+00:00:33,300 --> 00:00:37,550
+Together, those three errors lower the reported return
+
+11
+00:00:37,550 --> 00:00:40,750
+by about one point two seven percentage points.
+
+12
+00:00:41,300 --> 00:00:43,900
+Now try a smaller example.
+
+13
+00:00:43,900 --> 00:00:47,750
+What happens if we leave out a single dollar?
+
+14
+00:00:48,300 --> 00:00:51,400
+The spreadsheet overstates the return
+
+15
+00:00:51,400 --> 00:00:54,750
+by about a tenth of a percentage point.
+
+16
+00:00:55,300 --> 00:00:59,750
+Compare identical records, and the gap disappears.
+
+17
+00:01:00,300 --> 00:01:03,100
+With permission, an AI model
+
+18
+00:01:03,100 --> 00:01:05,750
+can extract transactions from a statement.
+
+19
+00:01:06,300 --> 00:01:10,750
+Python checks the balances and calculates the returns.
+
+20
+00:01:11,300 --> 00:01:15,300
+You can also look up historical closing prices
+
+21
+00:01:15,300 --> 00:01:17,750
+separately, without changing the audit.
+
+22
+00:01:18,300 --> 00:01:21,100
+These examples use synthetic data.
+
+23
+00:01:21,100 --> 00:01:23,750
+Always check the original records.
+
+24
+00:01:24,300 --> 00:01:27,900
+Try all three examples on GitHub.
+
+25
+00:01:27,900 --> 00:01:30,750
+No account or model key required.
