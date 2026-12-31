@@ -9,6 +9,7 @@ from flask import Flask, abort, jsonify, request
 from werkzeug.exceptions import HTTPException
 
 from audit import comparar
+from market import history, QuoteError
 from nvidia import Nvidia
 from parsers.pdf_parser import campos_unicos
 from pipeline import ingestar
@@ -84,10 +85,26 @@ def example(case):
     return encode(demo(case))
 
 
-@app.post("/api/audit")
-def audit():
+@app.before_request
+def local_requests():
+    if request.method != "POST":
+        return
     if request.headers.get("X-Hon") != "local" or request.origin not in (None, request.host_url.rstrip("/")):
         abort(403)
+
+
+@app.post("/api/market")
+def market():
+    try:
+        return encode(history(request.form.get("symbol", ""), request.form.get("period", "1mo")))
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    except QuoteError as exc:
+        return jsonify(error=str(exc)), 502
+
+
+@app.post("/api/audit")
+def audit():
     with TemporaryDirectory() as directory:
         paths, names = [], []
         for key in ("a", "b", "market"):

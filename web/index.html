@@ -4,12 +4,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hon · Portfolio audit</title>
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/upgrade.css">
+<script defer src="assets/market.js"></script>
 <script defer src="assets/app.js"></script>
 </head>
 <body>
 <header><div class="wrap bar">
 <div class="brand"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#5545ea" d="M1 7 11 2v12l12-6 10-5v26l-10 5V20l-12 6v4L1 35Z"/><path fill="#241674" d="m11 14 12-6v12l-12 6z"/><path fill="#918afd" d="m11 14 12-6v6l-12 6z"/></svg>Hon</div>
-<nav><button class="active" id="dashboard"></button><button id="method"></button></nav>
+<nav><button class="active" id="dashboard"></button><button id="market"></button><button id="method"></button></nav>
 <div class="tools"><button id="lang"></button><a href="https://github.com/EliaquimTek/Hon" target="_blank" rel="noopener" aria-label="GitHub"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17 5.1 18 5.4 18 5.4c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.5.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"/></svg></a></div>
 </div></header>
 <main class="wrap">
@@ -18,7 +20,7 @@
 <div id="status" role="status"></div>
 <div id="report" hidden>
 <section class="overview">
-<article class="chart"><div class="row"><h2 id="chartTitle"></h2><button class="icon" id="info" aria-label="TWR">i</button></div>
+<article class="chart"><div class="row"><h2 id="chartTitle"></h2><button class="icon" id="info" aria-label="TWR">i</button><div id="mode" class="mode"></div></div>
 <div id="legend"></div><div id="graph"></div></article>
 <article class="impact"><svg id="waves" aria-hidden="true" viewBox="0 0 400 320" preserveAspectRatio="none"></svg><div id="summary"></div></article>
 </section>

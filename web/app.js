@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id)
 const hosted = document.body.hasAttribute('data-demo')
 let en = new URLSearchParams(location.search).get('lang') === 'en'
-let data, demo, tab = 0
+let data, demo, tab = 0, gapMode = false
 const t = (es,eng) => en ? eng : es
 const esc = v => String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const paths = {
@@ -22,9 +22,11 @@ const signed = (v,n=4) => (Number(v)>0?'+':'') + fmt(v,n)
 const day = (v,year=true) => new Date(v+'T12:00:00').toLocaleDateString(t('es-MX','en-US'),{day:'numeric',month:'short',year:year?'numeric':undefined})
 const labels = () => ({month:t('Enero · Tres diferencias','January · Three discrepancies'),fee:t('Comisión de 1 USD','One-dollar fee'),same:t('Registros idénticos','Identical records')})
 const colors = ['#6047ec','#009c8a']
-function render(){
+function render(keepTable=false){
  document.documentElement.lang=t('es','en')
  $('dashboard').innerHTML=icon('chart')+t('Auditoría','Audit')
+ $('market').innerHTML=icon('cash')+t('Mercado','Market')
+ $('market').onclick=()=>market()
  $('method').innerHTML=icon('book')+t('Metodología','Method')
  $('lang').innerHTML=icon('globe')+t('EN','ES')
  $('title').textContent=t('Auditoría de cartera','Portfolio audit')
@@ -34,7 +36,9 @@ function render(){
  $('status').textContent=''
  $('report').hidden=false
  $('dates').innerHTML=icon('calendar',16)+day(data.start)+' – '+day(data.end)+' · '+esc(data.currency)+(demo?`<span class="badge">${t('Ejemplo','Sample')}</span>`:'')
- $('chartTitle').textContent=t('Rentabilidad acumulada','Cumulative return')
+ $('chartTitle').textContent=gapMode?t('Diferencia en pp','Gap in pp'):t('Rentabilidad','Cumulative return')
+ $('mode').innerHTML=[t('Ambas','Both'),t('Brecha','Gap')].map((label,i)=>'<button aria-pressed="'+(gapMode===Boolean(i))+'">'+label+'</button>').join('')
+ Array.from($('mode').children).forEach((el,i)=>el.onclick=()=>{gapMode=!!i;render(true)})
  $('legend').innerHTML=data.names.map((n,i)=>`<div class="key"><i style="background:${colors[i]}"></i><span class="name">${'AB'[i]} · ${esc(n)}</span><b>${signed(data.returns[i])}%</b></div>`).join('')
  $('waves').innerHTML=Array.from({length:28},(_,i)=>`<path d="M80 ${370+i*3} Q190 ${120+i*8} 300 ${175+i*3} T450 ${-60+i*10}" fill="none" stroke="#aaa4ff" opacity=".19"/>`).join('')
  let count=data.changes.length
@@ -44,11 +48,11 @@ function render(){
  <div class="metrics"><div class="line">${t('Movimientos analizados','Transactions checked')}<b>${data.records.flat().length}</b></div>
  <div class="line">${t('Diferencias detectadas','Discrepancies')}<b>${count}</b></div></div>`
  $('footer').textContent=(demo?t('Datos ficticios. ','Synthetic data. '):'')+t('Verifica las diferencias con los documentos originales. Uso educativo.','Verify discrepancies against the original records. Educational use only.')
- graph(); table()
+ graph(); if(!keepTable)table()
 }
 function graph(){
  if(!data)return
- const points=[[null,0,0],...data.points], values=points.flatMap(p=>p.slice(1).map(Number))
+ const points=[[null,0,0],...data.points.map(([d,a,b])=>gapMode?[d,Number(b)-Number(a)]:[d,a,b])], values=points.flatMap(p=>p.slice(1).map(Number))
  const max=Math.max(...values),min=Math.min(...values)
  const step=Math.pow(10,Math.floor(Math.log10((max-min||1)/4)))
  const tick=Math.ceil((max-min||1)/4/step)*step
@@ -57,7 +61,7 @@ function graph(){
  const time=p=>Date.parse(p||data.start), start=time(null), end=time(data.end)
  const x=i=>left+width*(start===end?i/(points.length-1):(time(points[i][0])-start)/(end-start))
  const y=v=>h-33-(Number(v)-lo)/(hi-lo)*(h-52)
- const percent=v=>Number(Number(v).toPrecision(5))+'%'
+ const percent=v=>(Math.abs(v)<tick*1e-6?0:Number(Number(v).toPrecision(4)))+(gapMode?'':'%')
  let svg=''
  for(let i=0;i<=Math.round((hi-lo)/tick);i++){
   let v=lo+i*tick
@@ -68,7 +72,7 @@ function graph(){
   if(i&&i<points.length-1&&x(i)-left<58)continue
   svg+=`<text x="${x(i)}" y="${h-7}" text-anchor="middle">${day(points[i][0]||data.start,false)}</text>`
  }
- colors.forEach((color,k)=>{
+ ;(gapMode?['#5746e8']:colors).forEach((color,k)=>{
   const path=points.map((p,i)=>(i?'L':'M')+x(i)+' '+y(p[k+1])).join(' ')
   svg+=`<defs><linearGradient id="g${k}" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".13"/><stop offset="1" stop-color="${color}" stop-opacity=".01"/></linearGradient></defs>
   <path d="${path} V${y(0)} H${left}Z" fill="url(#g${k})"/>
@@ -82,7 +86,7 @@ function graph(){
   $('marker').setAttribute('d','M'+x(i)+' 16V184')
   $('tip').hidden=false
   $('tip').style.left=Math.max(0,Math.min(w-156,x(i)+9))+'px'
-  $('tip').innerHTML=day(points[i][0]||data.start)+'<br>A · '+fmt(points[i][1],6)+'%<br>B · '+fmt(points[i][2],6)+'%'
+  $('tip').innerHTML=day(points[i][0]||data.start)+(gapMode?'<br>'+signed(points[i][1],6)+' pp':'<br>A · '+fmt(points[i][1],6)+'%<br>B · '+fmt(points[i][2],6)+'%')
  }
  $('graph').onpointerleave=()=>{$('tip').hidden=true;$('marker').removeAttribute('d')}
 }
@@ -104,23 +108,23 @@ function describe(c){
  }
  return t('Movimientos distintos','Transaction mismatch')
 }
-function detail(row){
- return esc(row.fuente)+' · '+esc(row.id_origen)+' · '+type(row.tipo)+' · '+esc(row.cantidad)+' × '+esc(row.precio??'—')+' · '+t('Importe ','Amount ')+esc(row.importe)+' '+esc(row.moneda)+' · '+t('Comisión ','Fee ')+esc(row.comision)
-}
 function table(){
  let changes=data.changes
  $('tabs').innerHTML=[t('Diferencias','Discrepancies'),t('Movimientos','Transactions')].map((s,i)=>`<button class="${tab===i?'active':''}">${s}<span>${i?data.records.flat().length:changes.length}</span></button>`).join('')
  Array.from($('tabs').children).forEach((el,i)=>el.onclick=()=>{tab=i;table()})
  if(!tab&&!changes.length){$('list').innerHTML=`<div class="empty">✓ ${t('Ambos registros coinciden.','Both records match.')}</div>`;return}
+ $('tabs').insertAdjacentHTML('beforeend','<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" aria-label="'+t('Buscar','Search')+'" placeholder="'+t('Filtrar filas','Filter rows')+'"></label>')
+ $('search').oninput=filterList
  const cols=tab?[t('Fuente','Source'),t('Fecha','Date'),t('Activo','Asset'),t('Tipo','Type'),t('Cantidad','Quantity'),t('Precio','Price'),t('Importe','Amount'),t('Comisión','Fee')]:[t('Activo','Asset'),t('Fecha','Date'),t('Diferencia','Discrepancy'),t('Impacto','Impact'),'']
- const rows=tab?data.records.map((r,i)=>r.map(v=>`<tr>${['AB'[i]+' · '+v.id_origen,v.fecha,v.instrumento||'—',type(v.tipo),v.cantidad,v.precio??'—',v.importe,v.comision].map(s=>'<td>'+esc(s)+'</td>').join('')}</tr>`).join('')).join(''):changes.map((c,i)=>{
+ const rows=tab?data.records.map((r,i)=>r.map(v=>`<tr>${['AB'[i]+' · '+v.id_origen.replace('fila_',t('Fila ','Row ')),v.fecha,v.instrumento||'—',type(v.tipo),v.cantidad,v.precio??'—',v.importe,v.comision].map(s=>'<td>'+esc(s)+'</td>').join('')}</tr>`).join('')).join(''):changes.map((c,i)=>{
  const kind=(c.a[0]||c.b[0]).tipo
  return `<tr><td><div class="tag"><span class="token ${kind==='dividendo'?'green':kind==='comision'?'gold':''}">${icon(kind==='dividendo'?'cash':kind==='comision'?'file':'chart')}</span>${esc(c.symbol||t('Efectivo','Cash'))}</div></td>
  <td>${day(c.day)}</td><td>${describe(c)}</td><td class="right ${+c.impact<0?'down':+c.impact>0?'up':''}"><b>${signed(c.impact,6)} pp</b></td>
  <td><button class="expand" aria-label="${t('Ver detalle','Details')} ${i+1}" aria-expanded="false">${icon('chevron')}</button></td></tr>
- <tr class="detail" hidden><td colspan="5">${[c.a,c.b].map((arr,j)=>`<p><b>${'AB'[j]}</b> · ${arr.map(detail).join('<br>')||t('Sin movimiento','No transaction')}</p>`).join('')}</td></tr>`
+ <tr class="detail" hidden><td colspan="5"><div class="evidence">${[c.a,c.b].map(evidence).join('')}</div>${c.symbol?`<button class="lookup" data-asset="${esc(c.symbol)}">${icon('chart')} ${t('Consultar cierres de','Look up closes for')} ${esc(c.symbol)}</button>`:''}</td></tr>`
  }).join('')
- $('list').innerHTML=`<div class="scroll"><table class="${tab?'records':''}"><thead><tr>${cols.map((s,i)=>`<th class="${!tab&&i===3?'right':''}">${s}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`
+ $('list').innerHTML=`<div class="scroll"><table class="${tab?'records':''}"><thead><tr>${cols.map((s,i)=>`<th class="${!tab&&i===3?'right':''}">${s}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p hidden id="noResults" class="empty">${t('No hay coincidencias','No matches')}</p>`
+ document.querySelectorAll('.lookup').forEach(b=>b.onclick=()=>market(b.dataset.asset))
  document.querySelectorAll('.expand').forEach(btn=>{
   let tr=btn.closest('tr')
   tr.style.cursor='pointer'
@@ -150,7 +154,7 @@ async function get(url,options){
 async function load(key){
  try{
   data=await get(hosted?'assets/'+key+'.json':'/api/demo/'+key)
-  demo=key;tab=0;$('modal').close();render()
+  demo=key;tab=0;gapMode=false;$('modal').close();render()
  }catch(e){$('status').textContent=e.message}
 }
 function choose(){
@@ -177,7 +181,7 @@ function upload(){
   submit.disabled=true;submit.textContent=t('Procesando…','Processing…')
   try{
    const result=await get('/api/audit',{method:'POST',headers:{'X-Hon':'local'},body:new FormData(form)})
-   if(form.isConnected&&$('modal').open){data=result;demo=null;tab=0;$('modal').close();render()}
+   if(form.isConnected&&$('modal').open){data=result;demo=null;tab=0;gapMode=false;$('modal').close();render()}
   }catch(ex){error.textContent=ex.message}
   finally{submit.disabled=false;submit.textContent=t('Comparar','Compare')}
  }
